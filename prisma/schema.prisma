@@ -1,0 +1,171 @@
+generator client {
+  provider = "prisma-client"
+  output   = "../generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum Role {
+  ADMIN
+  CLIENT
+}
+
+enum AuctionStatus {
+  DRAFT
+  SCHEDULED
+  LIVE
+  CLOSED
+  CANCELLED
+}
+
+enum AuctionResultStatus {
+  PENDING
+  WINNER
+  NO_WINNER
+  CANCELLED
+}
+
+enum BidStatus {
+  ACCEPTED
+  INVALID_DUPLICATE
+}
+
+enum WalletTransactionType {
+  ADMIN_CREDIT
+  ADMIN_DEBIT
+  BID_FEE
+  REFUND
+  ADJUSTMENT
+}
+
+enum DuplicateFeePolicy {
+  NO_REFUND
+  REFUND_DUPLICATES
+  ADMIN_DECIDES
+}
+
+model User {
+  id           String   @id @default(cuid())
+  name         String
+  email        String   @unique
+  phone        String?  @unique
+  passwordHash String
+  role         Role     @default(CLIENT)
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  wallet             Wallet?
+  bids               Bid[]
+  wonAuctions        Winner[]
+  walletTransactions WalletTransaction[]
+  walletActions      WalletTransaction[] @relation("AdminWalletActions")
+  auditLogs          AuditLog[]
+}
+
+model Wallet {
+  id        String   @id @default(cuid())
+  userId    String   @unique
+  balance   Decimal  @default(0) @db.Decimal(14, 2)
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  user         User                @relation(fields: [userId], references: [id])
+  transactions WalletTransaction[]
+}
+
+model WalletTransaction {
+  id        String                @id @default(cuid())
+  walletId  String
+  userId    String
+  adminId   String?
+  amount    Decimal               @db.Decimal(14, 2)
+  type      WalletTransactionType
+  reason    String?
+  reference String?               @unique
+  createdAt DateTime              @default(now())
+
+  wallet Wallet @relation(fields: [walletId], references: [id])
+  user   User   @relation(fields: [userId], references: [id])
+  admin  User?  @relation("AdminWalletActions", fields: [adminId], references: [id])
+
+  bidFeeFor Bid? @relation("BidFee")
+}
+
+model Product {
+  id          String   @id @default(cuid())
+  name        String
+  description String   @db.Text
+  imageUrl    String?
+  condition   String?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  auctions Auction[]
+}
+
+model Auction {
+  id                 String              @id @default(cuid())
+  productId          String
+  participationFee   Decimal             @db.Decimal(14, 2)
+  minimumBid         Decimal             @db.Decimal(14, 2)
+  maximumBid         Decimal             @db.Decimal(14, 2)
+  startsAt           DateTime
+  endsAt             DateTime
+  status             AuctionStatus       @default(DRAFT)
+  resultStatus       AuctionResultStatus @default(PENDING)
+  duplicateFeePolicy DuplicateFeePolicy  @default(ADMIN_DECIDES)
+  createdAt          DateTime            @default(now())
+  updatedAt          DateTime            @updatedAt
+
+  product Product @relation(fields: [productId], references: [id])
+  bids    Bid[]
+  winner  Winner?
+
+  @@index([status, endsAt])
+}
+
+model Bid {
+  id               String    @id @default(cuid())
+  auctionId        String
+  userId           String
+  amount           Decimal   @db.Decimal(14, 2)
+  feeTransactionId String    @unique
+  status           BidStatus @default(ACCEPTED)
+  createdAt        DateTime  @default(now())
+
+  auction        Auction           @relation(fields: [auctionId], references: [id])
+  user           User              @relation(fields: [userId], references: [id])
+  feeTransaction WalletTransaction @relation("BidFee", fields: [feeTransactionId], references: [id])
+  winner         Winner?
+
+  @@index([auctionId, amount])
+  @@index([userId, auctionId])
+}
+
+model Winner {
+  id            String   @id @default(cuid())
+  auctionId     String   @unique
+  userId        String
+  bidId         String   @unique
+  winningAmount Decimal  @db.Decimal(14, 2)
+  announcedAt   DateTime @default(now())
+  notifiedAt    DateTime?
+
+  auction Auction @relation(fields: [auctionId], references: [id])
+  user    User    @relation(fields: [userId], references: [id])
+  bid     Bid     @relation(fields: [bidId], references: [id])
+}
+
+model AuditLog {
+  id        String   @id @default(cuid())
+  adminId   String
+  action    String
+  details   Json?
+  createdAt DateTime @default(now())
+
+  admin User @relation(fields: [adminId], references: [id])
+
+  @@index([adminId, createdAt])
+}

@@ -1,26 +1,132 @@
+
 @import "tailwindcss";
 
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  --background: #f8f8f6;
+  --foreground: #172033;
 }
 
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+  --font-sans: Arial, Helvetica, sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+* {
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
 }
 
 body {
+  margin: 0;
+  padding: 0;
   background: var(--background);
   color: var(--foreground);
   font-family: Arial, Helvetica, sans-serif;
+}
+
+button,
+a {
+  -webkit-tap-highlight-color: transparent;
+}
+
+@keyframes win-float {
+  0%, 100% {
+    transform: translateY(0) rotate(-2deg);
+  }
+  50% {
+    transform: translateY(-12px) rotate(2deg);
+  }
+}
+
+@keyframes win-glow {
+  0%, 100% {
+    opacity: 0.35;
+    transform: scale(0.92);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.08);
+  }
+}
+
+@keyframes confetti-fall {
+  0% {
+    opacity: 0;
+    transform: translateY(-20px) rotate(0deg);
+  }
+  12% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(430px) rotate(540deg);
+  }
+}
+
+@keyframes win-reveal {
+  from {
+    opacity: 0;
+    transform: translateY(18px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes celebration-float {
+  0%, 100% {
+    opacity: 0.25;
+    transform: translate3d(0, 0, 0) rotate(-8deg) scale(0.8);
+  }
+  50% {
+    opacity: 0.85;
+    transform: translate3d(8px, -22px, 0) rotate(12deg) scale(1.15);
+  }
+}
+
+.win-float {
+  animation: win-float 3.2s ease-in-out infinite;
+}
+
+.win-glow {
+  animation: win-glow 2.8s ease-in-out infinite;
+}
+
+.win-reveal {
+  animation: win-reveal 0.65s ease-out both;
+}
+
+.confetti-piece {
+  position: absolute;
+  top: -20px;
+  width: 8px;
+  height: 14px;
+  border-radius: 2px;
+  animation: confetti-fall 4.8s linear infinite;
+}
+
+.celebration-float {
+  position: absolute;
+  z-index: 1;
+  color: #d9ad55;
+  font-size: 18px;
+  line-height: 1;
+  text-shadow: 0 0 18px rgba(217, 173, 85, 0.55);
+  animation: celebration-float 6s ease-in-out infinite;
+  pointer-events: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .win-float,
+  .win-glow,
+  .win-reveal,
+  .confetti-piece,
+  .celebration-float {
+    animation: none;
+  }
 }

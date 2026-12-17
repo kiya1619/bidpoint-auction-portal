@@ -1,0 +1,2 @@
+ALTER TABLE "Winner"
+ADD COLUMN "notifiedAt" TIMESTAMP(3);
