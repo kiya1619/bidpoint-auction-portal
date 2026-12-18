@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import AdminToast from "../_components/AdminToast";
 
 type Product = {
   id: string;
@@ -331,11 +332,11 @@ export default function AdminAuctionsPage() {
           </div>
         </div>
 
-        {message && (
-          <div className="mb-6 rounded-xl border border-[#e9dfc9] bg-[#f7f2e8] p-4 text-sm text-[#76591f]">
-            {message}
-          </div>
-        )}
+        <AdminToast
+          message={message}
+          tone="info"
+          onDismiss={() => setMessage("")}
+        />
 
         <div>
           {showCreate && (

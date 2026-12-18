@@ -4,6 +4,7 @@
 import Link from "next/link";
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
+import AdminToast from "./_components/AdminToast";
 
 type Stats = {
   clients: number;
@@ -174,11 +175,11 @@ export default function AdminDashboard() {
           </p>
         </div>
 
-        {error && (
-          <div className="mb-6 rounded-xl bg-red-50 p-4 text-red-700">
-            {error}
-          </div>
-        )}
+        <AdminToast
+          message={error}
+          tone="error"
+          onDismiss={() => setError("")}
+        />
 
         <div className="grid gap-5 sm:grid-cols-2 xl:grid-cols-4">
           {cards.map((card) => (

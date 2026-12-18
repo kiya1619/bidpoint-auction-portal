@@ -3,6 +3,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import AdminToast from "../_components/AdminToast";
 
 type Client = {
   id: string;
@@ -236,17 +237,16 @@ const data = await response.json();
           </div>
         </div>
 
-        {error && (
-          <div className="rounded-xl bg-red-50 p-4 text-sm text-red-700">
-            {error}
-          </div>
-        )}
-
-        {message && (
-          <div className="rounded-xl bg-green-50 p-4 text-sm text-green-700">
-            {message}
-          </div>
-        )}
+        <AdminToast
+          message={error}
+          tone="error"
+          onDismiss={() => setError("")}
+        />
+        <AdminToast
+          message={message}
+          tone="success"
+          onDismiss={() => setMessage("")}
+        />
 
         <div className="grid items-start gap-7 lg:grid-cols-[360px_minmax(0,1fr)]">
           <section className="rounded-2xl border border-gray-200 bg-white p-6 shadow-sm lg:sticky lg:top-6">

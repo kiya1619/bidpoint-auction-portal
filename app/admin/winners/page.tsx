@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import AdminToast from "../_components/AdminToast";
 
 type Winner = {
   id: string;
@@ -214,23 +215,16 @@ export default function AdminWinnersPage() {
           </div>
         </div>
 
-        {error && (
-          <div
-            role="alert"
-            className="mb-6 rounded-xl border border-red-200 bg-red-50 px-5 py-4 text-sm text-red-700"
-          >
-            {error}
-          </div>
-        )}
-
-        {message && (
-          <div
-            role="status"
-            className="mb-6 rounded-xl border border-green-200 bg-green-50 px-5 py-4 text-sm text-green-700"
-          >
-            {message}
-          </div>
-        )}
+        <AdminToast
+          message={error}
+          tone="error"
+          onDismiss={() => setError("")}
+        />
+        <AdminToast
+          message={message}
+          tone="success"
+          onDismiss={() => setMessage("")}
+        />
 
         <section className="overflow-hidden rounded-2xl border border-gray-200 bg-white">
           <div className="flex flex-col justify-between gap-4 border-b border-gray-100 p-6 md:flex-row md:items-center">

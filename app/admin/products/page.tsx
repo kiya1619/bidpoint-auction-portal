@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import AdminToast from "../_components/AdminToast";
 
 type Product = {
   id: string;
@@ -237,11 +238,11 @@ export default function AdminProductsPage() {
                 </button>
               </div>
 
-              {message && (
-                <div className="mb-5 rounded-xl bg-[#f7f2e8] p-3 text-sm text-[#76591f]">
-                  {message}
-                </div>
-              )}
+              <AdminToast
+                message={message}
+                tone="info"
+                onDismiss={() => setMessage("")}
+              />
 
               <form onSubmit={saveProduct} className="space-y-4">
                 <div>
