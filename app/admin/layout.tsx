@@ -3,6 +3,7 @@
 
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
+import { useState } from "react";
 
 const sections = [
   { title: "Dashboard", href: "/admin" },
@@ -21,6 +22,7 @@ export default function AdminLayout({
 }) {
   const pathname = usePathname();
   const router = useRouter();
+  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
@@ -76,6 +78,71 @@ export default function AdminLayout({
           </button>
         </div>
       </aside>
+
+      <div className="sticky top-0 z-50 border-b border-gray-200 bg-white shadow-sm lg:hidden">
+        <div className="flex items-center justify-between bg-[#101d35] px-4 py-3 text-white">
+          <Link href="/admin" className="text-xl font-bold">
+            BID<span className="text-[#d9ad55]">POINT</span>
+          </Link>
+          <button
+            type="button"
+            onClick={() => setMobileMenuOpen((open) => !open)}
+            aria-expanded={mobileMenuOpen}
+            aria-label="Toggle admin menu"
+            className="flex items-center gap-2 rounded-lg border border-white/20 px-3 py-2 text-sm font-semibold"
+          >
+            Menu
+            <span
+              aria-hidden="true"
+              className={`text-[#d9ad55] transition-transform ${
+                mobileMenuOpen ? "rotate-180" : ""
+              }`}
+            >
+              ▼
+            </span>
+          </button>
+        </div>
+
+        {mobileMenuOpen && (
+          <nav className="absolute left-0 right-0 top-full max-h-[calc(100vh-64px)] overflow-y-auto border-b border-gray-200 bg-white p-3 shadow-xl">
+            <div className="grid gap-2">
+              {sections.map((section) => {
+                const active = pathname === section.href;
+
+                return (
+                  <Link
+                    key={section.href}
+                    href={section.href}
+                    onClick={() => setMobileMenuOpen(false)}
+                    className={`rounded-lg px-4 py-3 text-sm font-semibold ${
+                      active
+                        ? "bg-[#101d35] text-[#d9ad55]"
+                        : "bg-gray-50 text-gray-700"
+                    }`}
+                  >
+                    {section.title}
+                  </Link>
+                );
+              })}
+
+              <Link
+                href="/"
+                onClick={() => setMobileMenuOpen(false)}
+                className="rounded-lg bg-gray-50 px-4 py-3 text-sm font-semibold text-gray-700"
+              >
+                View Public Website
+              </Link>
+
+              <button
+                onClick={logout}
+                className="rounded-lg bg-red-50 px-4 py-3 text-left text-sm font-semibold text-red-600"
+              >
+                Sign Out
+              </button>
+            </div>
+          </nav>
+        )}
+      </div>
 
       <div className="min-h-screen lg:ml-64">
         {children}
