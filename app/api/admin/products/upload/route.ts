@@ -1,6 +1,6 @@
+
 import { randomUUID } from "crypto";
-import { mkdir, writeFile } from "fs/promises";
-import path from "path";
+import { put } from "@vercel/blob";
 import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/auth/session";
 
@@ -41,23 +41,24 @@ export async function POST(request: Request) {
       );
     }
 
-    if (file.size > 5 * 1024 * 1024) {
+    if (file.size > 4 * 1024 * 1024) {
       return NextResponse.json(
-        { message: "Image size must be 5 MB or less." },
+        { message: "Image size must be 4 MB or less." },
         { status: 400 }
       );
     }
 
     const filename = `${randomUUID()}.${extension}`;
-    const uploadDirectory = path.join(process.cwd(), "public", "uploads");
-    const filePath = path.join(uploadDirectory, filename);
 
-    await mkdir(uploadDirectory, { recursive: true });
-    await writeFile(filePath, Buffer.from(await file.arrayBuffer()));
+    const blob = await put(`products/${filename}`, file, {
+      access: "public",
+      addRandomSuffix: true,
+      storeId: process.env.PUBLIC_BLOB_STORE_ID!,
+    });
 
     return NextResponse.json({
       success: true,
-      imageUrl: `/uploads/${filename}`,
+      imageUrl: blob.url,
     });
   } catch (error) {
     console.error("Product image upload error:", error);

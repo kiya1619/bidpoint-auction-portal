@@ -297,7 +297,7 @@ export default function AdminProductsPage() {
                     className="block w-full rounded-xl border border-gray-200 px-3 py-3 text-sm file:mr-3 file:rounded-lg file:border-0 file:bg-[#f7f2e8] file:px-4 file:py-2 file:font-semibold file:text-[#76591f]"
                   />
                   <p className="mt-2 text-xs text-gray-500">
-                    JPG, PNG, WEBP or GIF. Maximum 5 MB.
+                    JPG, PNG, WEBP or GIF. Maximum 4 MB.
                   </p>
 
                   <div className="my-4 flex items-center gap-3 text-xs text-gray-400">
