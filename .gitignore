@@ -31,3 +31,6 @@ pnpm-debug.log*
 
 # Local uploads (will need cloud storage for production)
 public/uploads/
+
+.vercel
+.env*

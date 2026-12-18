@@ -44,7 +44,7 @@ function LoginContent() {
   return (
     <main className="min-h-screen bg-[#f5f6f8] flex items-center justify-center p-6">
       <div className="w-full max-w-5xl bg-white rounded-2xl shadow-xl overflow-hidden grid md:grid-cols-2">
-        <section className="bg-[#101d35] text-white p-12 flex flex-col justify-between">
+        <section className="hidden bg-[#101d35] text-white p-12 md:flex md:flex-col md:justify-between">
           <div>
             <Link href="/" className="text-2xl font-bold tracking-wide">
               BID<span className="text-[#d9ad55]">POINT</span>
@@ -127,10 +127,8 @@ function LoginContent() {
             Don't have an account?{" "}
             <Link href="/register" className="font-bold text-[#b78b39]">
               Create account
-
             </Link>
-          </p><small>admin@gmail.com</small>
-              admin@123
+          </p>
         </section>
       </div>
     </main>
